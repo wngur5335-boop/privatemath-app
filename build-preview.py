@@ -1,0 +1,13 @@
+# 미리보기용 한 장짜리 HTML 만들기 (claude.ai 미리보기에 올리는 용도)
+import base64, re, sys, os
+d = os.path.dirname(os.path.abspath(__file__))
+r = lambda f: open(os.path.join(d, f), encoding='utf-8').read()
+html = r('index.html')
+logo = 'data:image/png;base64,' + base64.b64encode(open(os.path.join(d, 'logo.png'), 'rb').read()).decode()
+html = re.sub(r'<link rel="(manifest|icon|apple-touch-icon)"[^>]*>\n', '', html)
+html = html.replace('<script src="config.js"></script>', '<script>' + r('config.js') + '\nwindow.PM_LOGO=' + repr(logo).replace("'", '"') + ';</script>')
+html = html.replace('<script src="store.js"></script>', '<script>' + r('store.js') + '</script>')
+html = html.replace('<script src="app.js"></script>', '<script>' + r('app.js') + '</script>')
+os.makedirs(os.path.join(d, 'dist'), exist_ok=True)
+open(os.path.join(d, 'dist', 'preview.html'), 'w', encoding='utf-8').write(html)
+print(len(html))

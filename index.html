@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>프라이빗수학</title>
+<meta name="claude:search" content="중학생 수학과외 학생·학부모·선생님용 관리 앱. 학생은 이름과 비밀번호로 들어와 학습지를 풀고 태블릿 연습장에 필기하며, 선생님은 틀린 문제 사진으로 유사문제와 PDF 학습지를 만들고, 학부모는 월간 학습 보고서를 봅니다. 네이비와 핑크 색의 차분한 디자인.">
+<meta name="theme-color" content="#1F2D4F">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7F5F2;--card:#fff;--ink:#1F2D4F;--sub:#5B6478;--mute:#7A8296;--line:#ECE7E0;--line2:#E2DDD6;--pink:#D9A6B3;--pinkbg:#F6EBEE;--pinkink:#A1536A;--navybg:#EEF0F5;--ok:#2F7A55;--okbg:#E5F2EA;--bad:#B4364F;--serif:'Noto Serif KR',serif;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans KR',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--ink)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+.serif{font-family:var(--serif)}
+.muted{color:var(--sub)}
+.small{font-size:13px}
+.hide{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 18px 110px}
+.row{display:flex;gap:10px;align-items:center}
+.col{display:flex;flex-direction:column;gap:12px}
+.grow{flex:1}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.card.tight{padding:14px}
+.navy{background:var(--ink);color:#fff;border:0}
+.chip{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--pinkbg);color:var(--pinkink);white-space:nowrap}
+.chip.gray{background:#F1EEE9;color:var(--sub);font-weight:500}
+.chip.ok{background:var(--okbg);color:var(--ok)}
+.chip.navy{background:var(--navybg);color:var(--ink)}
+.btn{min-height:48px;padding:0 18px;border-radius:14px;border:1px solid var(--line2);background:#fff;color:var(--ink);font-size:15px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.danger{color:var(--bad)}
+.btn.sm{min-height:44px;padding:0 12px;font-size:14px;border-radius:12px}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.block{width:100%}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500}
+.inp{min-height:50px;border-radius:12px;border:1px solid #D9D4CD;background:#fff;padding:0 14px;font-size:16px;width:100%}
+textarea.inp{padding:12px 14px;min-height:96px;line-height:1.6;resize:vertical}
+select.inp{appearance:auto}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:#ECE8E3;border-radius:14px;padding:4px;gap:4px}
+.seg button{min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--sub);font-weight:500}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(31,45,79,.15)}
+.bar{height:8px;border-radius:4px;background:#F1EEE9;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--ink)}
+.bar i.p{background:var(--pink)}
+.logo{height:34px;width:auto;display:block}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;z-index:60;max-width:90vw;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.modal{position:fixed;inset:0;background:rgba(20,26,40,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:12px}
+.modal>div{background:#fff;border-radius:22px;padding:22px;width:min(560px,100%);max-height:90vh;overflow:auto}
+@media(min-width:700px){.modal{align-items:center}}
+/* 하단 메뉴 */
+.tabbar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 6px calc(8px + env(safe-area-inset-bottom));z-index:20}
+.tabbar button{border:0;background:none;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--mute)}
+.tabbar button[aria-current=page]{color:var(--ink);font-weight:700}
+.tabbar svg{width:22px;height:22px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;padding-top:calc(14px + env(safe-area-inset-top));max-width:1180px;margin:0 auto}
+/* 선생님 화면 */
+.tlay{display:flex;min-height:100vh}
+.side{width:224px;flex:none;background:var(--ink);color:#fff;padding:22px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.side .lg{background:#fff;border-radius:14px;padding:10px;margin-bottom:16px;display:flex;justify-content:center}
+.side button{min-height:46px;border-radius:12px;border:0;background:transparent;color:#C9CFDC;text-align:left;padding:0 12px;font-size:15px;display:flex;gap:10px;align-items:center}
+.side button[aria-current=page]{background:var(--pink);color:var(--ink);font-weight:700}
+.side svg{width:19px;height:19px;flex:none}
+.tmain{flex:1;padding:24px 28px 60px;max-width:1100px}
+.tnav{display:none}
+@media(max-width:899px){.side{display:none}.tmain{padding:0 16px 110px}.tnav{display:flex;gap:6px;overflow-x:auto;padding:12px 16px;position:sticky;top:0;background:var(--bg);z-index:10;scrollbar-width:none}.tnav button{flex:none;min-height:44px;border-radius:22px;border:1px solid var(--line2);background:#fff;padding:0 14px;font-size:14px;color:var(--sub)}.tnav button[aria-current=page]{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}}
+/* 문제 풀기 */
+.solve{display:flex;flex-direction:column;height:100dvh}
+.solvehead{flex:none;display:flex;align-items:center;gap:12px;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top));background:#fff;border-bottom:1px solid var(--line)}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots span{width:22px;height:6px;border-radius:3px;background:#E6E1DA}
+.dots span.d{background:var(--ink)}.dots span.c{background:var(--pink)}
+.pq{flex:none;margin:14px 16px 0;padding:18px 20px;max-height:46vh;overflow:auto}
+.qtext{font-size:18px;line-height:1.75;white-space:pre-wrap}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.choices button{min-height:50px;border-radius:14px;border:1.5px solid var(--line2);background:#fff;font-size:15px;text-align:left;padding:8px 12px;line-height:1.4}
+.choices button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.choices button.right{border-color:var(--ok);background:var(--okbg);color:var(--ok)}
+.choices button.wrong{border-color:var(--bad);color:var(--bad)}
+.padbox{flex:1;min-height:180px;margin:12px 16px 0;display:flex;flex-direction:column;overflow:hidden;padding:0}
+.padtools{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid #F1EDE7;flex-wrap:wrap}
+.padtools .t{width:44px;height:44px;border-radius:12px;border:0;background:transparent;display:flex;align-items:center;justify-content:center}
+.padtools .t[aria-pressed=true]{background:var(--navybg)}
+.padtools .t span{border-radius:50%;display:block}
+.pad{flex:1;position:relative;background-color:#FFFEFC;background-image:radial-gradient(#DCD6CE 1px,transparent 1px);background-size:24px 24px}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.solvefoot{flex:none;display:flex;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.feedback{border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.6}
+.feedback.ok{background:var(--okbg);color:#1E5A3E}.feedback.no{background:#FBEAEE;color:#8E2A3F}
+.list>*+*{border-top:1px solid #F1EDE7}
+.li{display:flex;align-items:center;gap:12px;padding:12px 0}
+.badge{width:40px;height:40px;border-radius:12px;background:var(--pinkbg);color:var(--pinkink);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;text-align:center;line-height:1.1}
+.badge.n{background:var(--navybg);color:var(--ink)}
+.thumb{width:100%;max-height:260px;object-fit:contain;border-radius:12px;background:#3A3F48}
+.scr{width:100%;border:1px solid var(--line);border-radius:12px;background:#fff}
+.hero{position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;right:-30px;bottom:-60px;width:180px;height:180px;border-radius:50%;border:18px solid rgba(217,166,179,.22);pointer-events:none}
+/* 인쇄 (PDF 저장) */
+#print{display:none}
+@media print{
+  @page{size:A4;margin:14mm 14mm 16mm}
+  body{background:#fff}
+  #app,.toast,.modal{display:none!important}
+  #print{display:block;color:#111;font-size:11pt;line-height:1.6}
+  .ph{display:flex;align-items:center;justify-content:space-between;border-bottom:1.5pt solid #1F2D4F;padding-bottom:8pt;margin-bottom:12pt}
+  .ph img{height:34pt}
+  .ph .t{font-family:var(--serif);font-size:15pt;font-weight:700;color:#1F2D4F;text-align:right}
+  .pinfo{display:flex;gap:18pt;font-size:10pt;margin-bottom:12pt}
+  .pinfo span{border-bottom:.6pt solid #999;padding:0 30pt 2pt 0}
+  .pgrid{columns:2;column-gap:12mm;column-rule:.5pt solid #ddd}
+  .pp{break-inside:avoid;margin-bottom:12pt;padding-bottom:70pt}
+  .pp .n{font-weight:700;color:#1F2D4F;margin-right:4pt}
+  .pp .src{font-size:8.5pt;color:#A1536A}
+  .pp ol{list-style:none;padding:0;margin:6pt 0 0;display:grid;grid-template-columns:1fr 1fr;gap:2pt 10pt;font-size:10pt}
+  .pans{break-before:page}
+  .pans .pp{padding-bottom:8pt}
+  .pfoot{margin-top:10pt;font-size:8.5pt;color:#777;text-align:center}
+  .prep h2{font-size:12pt;color:#1F2D4F;margin:14pt 0 6pt}
+  .prep .bars div{display:flex;gap:8pt;align-items:center;font-size:10pt;margin:3pt 0}
+  .prep .bars b{display:inline-block;height:6pt;background:#1F2D4F;border-radius:3pt}
+}
+</style>
+</head>
+<body>
+<div id="app" aria-live="polite"><p style="padding:40px;text-align:center">불러오는 중입니다…</p></div>
+<div id="print"></div>
+<script src="config.js"></script>
+<script>
+  // 실제 버전일 때만 수파베이스 라이브러리를 불러옵니다
+  if (window.PM_CONFIG && window.PM_CONFIG.supabaseUrl) document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"><\/script>');
+</script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
