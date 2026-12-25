@@ -415,27 +415,34 @@ function vTUpload() {
   const st = T.students.find((s) => s.id === (u.studentId || T.sid));
   if (st && !u.book) u.book = st.book || '';
   return tShell(`${head('틀린 문제 올리기', '틀린 문제 사진을 남기고, 유사문제를 붙여 넣어 학생 앱이나 PDF 학습지로 보냅니다')}
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start">
+    ${brSection()}
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start;${BR ? 'margin-top:16px' : ''}">
     <section class="card col">
       <h2 style="font-size:16px">1. 사진과 문제 정보</h2>
-      ${AI ? '' : `<div class="card tight" style="background:#F3F5FA;border-color:#DCE1EC;font-size:14px;line-height:1.75">
+      ${AI ? '' : BR ? `<div class="card tight" style="background:#F3F5FA;border-color:#DCE1EC;font-size:14px;line-height:1.75">
+        <b style="color:var(--navy)">사진만 올리면 Claude가 만들어 둬요</b><br>
+        ① 틀린 문제 사진을 찍고 교재·쪽·번호 적기<br>
+        ② <b>Claude에게 맡기기</b> 누르기<br>
+        ③ 1시간마다 확인해서 만들어 두면 '맡긴 사진'에서 불러와 확인 후 보내기</div>` : `<div class="card tight" style="background:#F3F5FA;border-color:#DCE1EC;font-size:14px;line-height:1.75">
         <b style="color:var(--navy)">유사문제는 Claude 채팅에서 만들어요</b><br>
         ① 아래에 교재·쪽·문제 번호를 적고 <b>부탁 글 복사</b><br>
         ② Claude 과외 채팅에 틀린 문제 사진과 부탁 글 보내기<br>
         ③ Claude가 준 답을 복사해서 맨 아래 칸에 붙여 넣기</div>`}
       <label class="f">학생<select class="inp" id="ust">${T.students.map((s) => `<option value="${s.id}" ${s.id === (u.studentId || T.sid) ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
       ${u.imageData ? `<img class="thumb" src="${u.imageData}" alt="찍은 교재 쪽">` : ''}
-      <label class="btn block" style="border-style:dashed">${svg('cam')}${u.imageData ? '다른 사진으로 바꾸기' : '틀린 문제 사진 남기기 (선택)'}<input type="file" accept="image/*" capture="environment" id="uimg" class="hide"></label>
+      <label class="btn block" style="border-style:dashed">${svg('cam')}${u.imageData ? '다른 사진으로 바꾸기' : (BR ? '틀린 문제 사진 찍기' : '틀린 문제 사진 남기기 (선택)')}<input type="file" accept="image/*" capture="environment" id="uimg" class="hide"></label>
       <div class="grid2"><label class="f">교재<input class="inp" data-u="book" value="${esc(u.book)}" placeholder="개념원리 중1-2"></label><label class="f">쪽<input class="inp" data-u="page" value="${esc(u.page)}" inputmode="numeric" placeholder="42"></label></div>
       <label class="f">표시한 문제<input class="inp" data-u="labels" value="${esc(u.labels)}" placeholder="예: 핵심문제 03, 05 · 확인 2"></label>
       <label class="f">단원 (선택)<input class="inp" data-u="unit" value="${esc(u.unit)}" placeholder="예: 삼각형의 합동"></label>
       ${AI ? `<label class="f">원래 문제 옮겨 적기 (선택 · 사진이 흐릴 때)<textarea class="inp" data-u="originalText" placeholder="문제 내용을 적어 두면 더 정확해집니다">${esc(u.originalText)}</textarea></label>` : ''}
       <div class="grid2"><label class="f">문제당 유사문제<select class="inp" data-u="count">${[1, 2, 3, 4, 5].map((n) => `<option value="${n}" ${n == u.count ? 'selected' : ''}>${n}개</option>`).join('')}</select></label>
         <div class="f">난이도<div class="seg" role="group" aria-label="난이도"><button data-diff="same" aria-pressed="${u.difficulty === 'same'}">같게</button><button data-diff="hard" aria-pressed="${u.difficulty === 'hard'}">조금 어렵게</button></div></div></div>
-      ${AI ? `<button class="btn primary block" data-act="gen" ${u.busy ? 'disabled' : ''}>${u.busy ? '만드는 중입니다…' : 'AI로 바로 만들기'}</button>` : `<button class="btn block" data-act="copyask">부탁 글 복사</button>`}
+      ${AI ? `<button class="btn primary block" data-act="gen" ${u.busy ? 'disabled' : ''}>${u.busy ? '만드는 중입니다…' : 'AI로 바로 만들기'}</button>` : BR ? `<button class="btn primary block" data-act="brsend" ${u.busy || !u.imageData ? 'disabled' : ''}>${u.busy ? '보내는 중…' : u.imageData ? 'Claude에게 맡기기' : '먼저 사진을 찍어 주세요'}</button>` : `<button class="btn block" data-act="copyask">부탁 글 복사</button>`}
+      ${BR ? '<details><summary class="small muted" style="cursor:pointer;min-height:40px;display:flex;align-items:center">급할 때: 채팅에서 받은 문제 직접 붙여넣기</summary><div class="col" style="gap:12px;margin-top:8px">' : ''}
       <label class="f">${AI ? '또는 채팅에서 받은 유사문제 붙여넣기' : 'Claude가 준 유사문제 붙여넣기'}<textarea class="inp" id="paste" style="min-height:150px" placeholder="여기에 길게 눌러 붙여넣기 하세요&#10;&#10;예)&#10;1. 문제 내용&#10;① … ② … ③ … ④ … ⑤ …&#10;정답: ②&#10;풀이: …">${esc(u.paste || '')}</textarea></label>
       <div class="row" style="flex-wrap:wrap">${navigator.clipboard && navigator.clipboard.readText ? '<button class="btn" data-act="clippaste">복사한 글 붙여넣기</button>' : ''}<button class="btn primary grow" id="pastego" data-act="importpaste" ${(u.paste || '').trim() ? '' : 'disabled'}>${(u.paste || '').trim() ? '붙여 넣은 문제 가져오기' : '먼저 위 칸에 붙여 넣어 주세요'}</button></div>
       <button class="btn ghost sm" data-act="addblank" style="align-self:flex-start">직접 문제 입력하기</button>
+      ${BR ? '</div></details>' : ''}
       ${S.mode === 'demo' && !AI ? `<button class="btn ghost block" data-act="gen" ${u.busy ? 'disabled' : ''}>${u.busy ? '만드는 중입니다…' : '체험용 예시 문제로 채워 보기'}</button>` : ''}
     </section>
     <section class="card col">
@@ -451,6 +458,34 @@ function vTUpload() {
         <p class="small muted">보내기 전에 정답을 한 번 확인해 주세요.</p>`
         : '<p class="muted">왼쪽에서 유사문제를 붙여 넣고 가져오기를 누르면 여기에 문제가 나옵니다. 고친 뒤 학생 앱으로 보내거나 PDF로 저장할 수 있습니다.</p>'}
     </section></div>`);
+}
+/* ---------- 유사문제 다리 (구글 드라이브 + 1시간마다 도는 Claude 루틴) ---------- */
+const BR_URL = (window.PM_CONFIG && window.PM_CONFIG.driveBridgeUrl) || '';
+const BR = !!BR_URL && S.mode === 'live';
+async function bridge(action, extra) {
+  const { data } = await S.sb.auth.getSession(); const token = data.session && data.session.access_token;
+  if (!token) throw new Error('다시 로그인해 주세요');
+  const r = await fetch(BR_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, token, apikey: window.PM_CONFIG.supabaseAnonKey, ...(extra || {}) }) });
+  const j = await r.json(); if (!j.ok) throw new Error(j.error || '드라이브에 연결하지 못했어요'); return j;
+}
+async function brRefresh(quiet) {
+  if (!BR) return; T.brBusy = true;
+  try { T.br = (await bridge('list')).items || []; T.brErr = ''; } catch (x) { T.brErr = x.message; if (!quiet) toast(x.message); }
+  T.brBusy = false; if (view === 't-upload') render();
+}
+function nextHourLabel() { const d = new Date(); d.setMinutes(0, 0, 0); d.setHours(d.getHours() + 1); return d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' }); }
+function brSection() {
+  if (!BR) return '';
+  const items = T.br || []; const name = (sid) => { const s = T.students.find((x) => x.id === sid); return s ? s.name : '학생'; };
+  const ready = items.filter((i) => i.status === 'ready'), wait = items.filter((i) => i.status !== 'ready');
+  const where = (m) => esc([m.book, m.page && m.page + '쪽', m.labels].filter(Boolean).join(' ') || '사진');
+  return `<section class="card col" style="gap:10px">
+    <div class="row"><h2 style="font-size:16px" class="grow">Claude에게 맡긴 사진</h2><button class="btn sm ghost" data-act="brrefresh">${T.brBusy ? '확인 중…' : '새로고침'}</button></div>
+    ${T.brErr ? `<p class="small" style="color:var(--bad)">${esc(T.brErr)}</p>` : ''}
+    ${ready.map((i) => `<div class="row" style="gap:10px;padding:10px 0;border-top:1px solid var(--line)"><span class="chip navy">완성</span><div class="grow"><p style="font-weight:600">${esc(name(i.meta.studentId))} · ${where(i.meta)}</p><p class="small muted">유사문제가 도착했어요</p></div><button class="btn sm primary" data-brload="${esc(i.id)}">불러오기</button></div>`).join('')}
+    ${wait.map((i) => `<div class="row" style="gap:10px;padding:10px 0;border-top:1px solid var(--line)"><span class="chip">만드는 중</span><div class="grow"><p style="font-weight:600">${esc(name(i.meta.studentId))} · ${where(i.meta)}</p><p class="small muted">${nextHourLabel()} 확인 때 만들어 둡니다</p></div></div>`).join('')}
+    ${items.length ? '' : '<p class="small muted">아직 맡긴 사진이 없어요. 사진을 올리고 맡기면 1시간 안에 유사문제가 여기 도착합니다.</p>'}
+  </section>`;
 }
 function pasteBtn() {
   const b = document.getElementById('pastego'); if (!b) return; const ok = !!(T.up && (T.up.paste || '').trim());
@@ -530,6 +565,7 @@ async function sendGen(printOnly) {
     if (u.imageData) { const up = await S.saveUpload({ studentId: sid, imageData: u.imageData, book: u.book, page: u.page, labels: u.labels, unit: u.unit }); uploadId = up.id; }
     const saved = await S.saveProblems(probs.map((p) => ({ ...p, uploadId: uploadId || undefined })));
     await S.saveWorksheet({ studentId: sid, title: u.title || '유사문제', note: [u.book, u.page && u.page + '쪽', u.labels].filter(Boolean).join(' ') + '의 유사문제', problemIds: saved.map((p) => p.id), createdAt: new Date().toISOString() });
+    if (BR && u.bridgeId) { bridge('done', { id: u.bridgeId }).catch(() => {}); T.br = (T.br || []).filter((i) => i.id !== u.bridgeId); }
     T.up = null; T.sid = sid; await loadTB(); toast(`${st ? st.name : '학생'} 앱으로 보냈습니다`); go('t-sheets');
   } catch (x) { toast(x.message || '보내지 못했습니다'); }
 }
@@ -594,6 +630,7 @@ async function go(v) {
     else if (sess && sess.role !== 'teacher' && v !== 'solve' && v !== 'done') B = await S.bundle(sess);
   } catch (x) { sess = null; saveSess(); view = 'login'; toast(x.message || '다시 로그인해 주세요'); }
   if (location.hash.slice(1) !== view && view !== 'solve' && view !== 'done') history.replaceState(null, '', '#' + view);
+  if (view === 't-upload' && BR && !T.brBusy) setTimeout(() => brRefresh(true), 0);
   render(); window.scrollTo(0, 0);
 }
 function render() {
@@ -624,6 +661,17 @@ document.addEventListener('click', async (e) => {
   if (d.month) { pMonth = d.month; render(); return; }
   if (d.tmonth) { T.month = d.tmonth; render(); return; }
   if (d.diff) { T.up.difficulty = d.diff; render(); return; }
+  if (d.brload) {
+    const it = (T.br || []).find((i) => i.id === d.brload); if (!it) return;
+    const m = it.meta || {}; const list = parseProblems(it.result, m.unit);
+    if (!list.length) { toast('도착한 글에서 문제를 못 읽었어요. 드라이브 2_완성 폴더의 글을 확인해 주세요', 3600); return; }
+    list.forEach((p) => { if (!p.label) p.label = m.labels ? m.labels + ' 유사' : '유사문제'; });
+    T.up = { studentId: m.studentId || T.sid, imageData: '', book: m.book || '', page: m.page || '', labels: m.labels || '', unit: m.unit || '', originalText: '', count: m.count || 2, difficulty: m.difficulty || 'same', gen: list, busy: false, bridgeId: it.id };
+    if (m.studentId && m.studentId !== T.sid) { T.sid = m.studentId; await loadTB(); }
+    render(); toast(`${list.length}문제를 불러왔어요. 정답 확인 후 보내 주세요`);
+    bridge('image', { id: it.id }).then((r) => { if (T.up && T.up.bridgeId === it.id && r.image) { T.up.imageData = r.image; render(); } }).catch(() => {});
+    return;
+  }
   if (d.edit) { studentForm(T.students.find((s) => s.id === d.edit)); return; }
   if (d.goupload) { T.sid = d.goupload; T.up = null; await loadTB(); go('t-upload'); return; }
   if (d.open) { T.openWs = T.openWs === d.open ? null : d.open; render(); return; }
@@ -654,6 +702,16 @@ document.addEventListener('click', async (e) => {
     case 'tprintreport': { const rep = T.b.reports.find((r) => r.month === T.month); doPrint(reportHtml(T.b, T.month, rep, true)); break; }
     case 'addstudent': studentForm(null); break;
     case 'gen': genSimilar(); break;
+    case 'brrefresh': brRefresh(); break;
+    case 'brsend': { syncGen(); const u = T.up; if (!u.imageData) { toast('사진을 먼저 찍어 주세요'); break; }
+      const sid = u.studentId || T.sid; const st = T.students.find((s) => s.id === sid);
+      u.busy = true; render();
+      try {
+        const id = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        await bridge('request', { id, image: u.imageData, meta: { studentId: sid, grade: st ? st.grade : '', book: u.book, page: u.page, labels: u.labels, unit: u.unit, count: u.count, difficulty: u.difficulty } });
+        T.up = null; toast(`맡겼어요. ${nextHourLabel()} 확인 때 만들어 둘게요`, 3600); await brRefresh(true);
+      } catch (x) { u.busy = false; toast(x.message); }
+      render(); break; }
     case 'copyask': { syncGen(); const ok = await copyText(askText()); toast(ok ? '복사했어요. Claude 과외 채팅에 사진과 함께 붙여 넣어 보내세요' : '복사가 안 됐어요. 교재·쪽·번호를 채팅에 직접 적어 보내 주세요', 3600); break; }
     case 'clippaste': { try { const t = await navigator.clipboard.readText(); if (!t.trim()) { toast('복사한 글이 없어요. Claude 답을 먼저 복사해 주세요'); break; }
         const ta = document.getElementById('paste'); ta.value = t; T.up.paste = t; pasteBtn(); } catch (x) { toast('칸을 길게 눌러 붙여넣기 해 주세요'); } break; }
