@@ -98,7 +98,7 @@ begin
   end loop;
 end $$;
 
--- 학생·학부모 로그인: 이름 + 비밀번호가 맞으면 30일짜리 열쇠(토큰)를 줍니다.
+-- 학생·학부모 로그인: 이름 + 비밀번호가 맞으면 열쇠(토큰)를 줍니다. 90일 동안 안 쓰면 만료, 쓸 때마다 연장.
 create or replace function pm_login(p_role text, p_name text, p_pin text)
 returns json language plpgsql security definer set search_path = public, extensions as $$
 declare s students; tok text;
@@ -111,14 +111,19 @@ begin
   end if;
   tok := encode(gen_random_bytes(24), 'hex');
   insert into sessions(token, student_id, role) values (tok, s.id, p_role);
-  delete from sessions where created_at < now() - interval '30 days';
+  delete from sessions where created_at < now() - interval '90 days';
   return json_build_object('token', tok, 'student_id', s.id);
 end $$;
 
 create or replace function pm_session(p_token text)
-returns sessions language sql security definer set search_path = public as $$
-  select * from sessions where token = p_token and created_at > now() - interval '30 days' limit 1
-$$;
+returns sessions language plpgsql security definer set search_path = public as $$
+declare se sessions;
+begin
+  update sessions set created_at = now()
+   where token = p_token and created_at > now() - interval '90 days'
+  returning * into se;
+  return se;
+end $$;
 
 -- 학생·학부모가 볼 자료 한 묶음
 create or replace function pm_bundle(p_token text)

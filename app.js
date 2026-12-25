@@ -34,8 +34,18 @@ const svg = (k, c = 'currentColor', w = 1.9) => `<svg aria-hidden="true" viewBox
 
 /* ---------- 상태 ---------- */
 let sess = null;
-try { sess = JSON.parse(localStorage.getItem('pm_sess') || 'null'); } catch (e) { sess = null; }
-const saveSess = () => { try { sess ? localStorage.setItem('pm_sess', JSON.stringify(sess)) : localStorage.removeItem('pm_sess'); } catch (e) {} };
+// 자동 로그인: '로그인 유지'를 켜면 이 기기에 열쇠(토큰)만 남겨 다음부터 바로 들어갑니다. 비밀번호는 저장하지 않습니다.
+// 끄면 브라우저를 닫을 때 로그아웃됩니다 (같이 쓰는 태블릿용).
+let keepLogin = true;
+try { keepLogin = localStorage.getItem('pm_keep') !== '0'; } catch (e) {}
+try { sess = JSON.parse(sessionStorage.getItem('pm_sess') || localStorage.getItem('pm_sess') || 'null'); } catch (e) { sess = null; }
+const saveSess = () => {
+  try {
+    localStorage.setItem('pm_keep', keepLogin ? '1' : '0');
+    localStorage.removeItem('pm_sess'); sessionStorage.removeItem('pm_sess');
+    if (sess) (keepLogin ? localStorage : sessionStorage).setItem('pm_sess', JSON.stringify(sess));
+  } catch (e) {}
+};
 let B = null;               // 학생·학부모가 보는 자료
 const T = { students: [], sid: null, b: null, up: null, month: thisMonth(), openWs: null };
 let view = 'login';
@@ -144,7 +154,8 @@ function vLogin() {
     <form id="lf" class="col" style="margin-top:20px;gap:14px">
       <label class="f">${lab}<input class="inp" id="ln" autocomplete="username" placeholder="${esc(ph)}" required></label>
       <label class="f">비밀번호<input class="inp" id="lp" type="password" ${loginRole !== 'teacher' ? 'inputmode="numeric"' : ''} autocomplete="current-password" placeholder="${esc(pwph)}" required></label>
-      <p id="lerr" class="small" style="color:var(--bad);min-height:20px" role="alert"></p>
+      <label class="small" style="display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer"><input type="checkbox" id="lkeep" ${keepLogin ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--navy)"> 이 기기에서 로그인 유지</label>
+      <p id="lerr" class="small" style="color:var(--bad);min-height:20px;margin-top:-6px" role="alert"></p>
       <button class="btn primary block" style="min-height:56px;font-size:17px">들어가기</button>
     </form>
     <p class="small muted" style="text-align:center;margin-top:16px">비밀번호를 잊었다면 선생님께 문자 주세요</p>
@@ -157,6 +168,7 @@ async function doLogin(e) {
   e.preventDefault();
   const name = document.getElementById('ln').value.trim(), pw = document.getElementById('lp').value.trim();
   const err = document.getElementById('lerr'); err.textContent = '';
+  keepLogin = document.getElementById('lkeep').checked;
   try {
     if (loginRole === 'teacher') { sess = await S.teacherLogin(name, pw); saveSess(); go('t-students'); }
     else { sess = await S.studentLogin(loginRole, name, pw); saveSess(); go(loginRole === 'parent' ? 'report' : 'home'); }
@@ -643,7 +655,11 @@ window.addEventListener('hashchange', () => { const v = location.hash.slice(1); 
 
 /* 시작 */
 (async () => {
-  if (S.mode === 'live' && sess && sess.role === 'teacher') { const { data } = await S.sb.auth.getSession(); if (!data.session) { sess = null; saveSess(); } }
+  if (S.mode === 'live') {
+    const { data } = await S.sb.auth.getSession();
+    if (sess && sess.role === 'teacher' && !data.session) { sess = null; saveSess(); }
+    else if (!sess && data.session) await S.sb.auth.signOut();  // '로그인 유지'를 끈 선생님이 브라우저를 다시 연 경우
+  }
   const h = location.hash.slice(1);
   go(VIEWS[h] && h !== 'solve' && h !== 'done' ? h : (sess ? (sess.role === 'teacher' ? 't-students' : sess.role === 'parent' ? 'report' : 'home') : 'login'));
 })();
