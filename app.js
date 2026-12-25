@@ -418,6 +418,11 @@ function vTUpload() {
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start">
     <section class="card col">
       <h2 style="font-size:16px">1. 사진과 문제 정보</h2>
+      ${AI ? '' : `<div class="card tight" style="background:#F3F5FA;border-color:#DCE1EC;font-size:14px;line-height:1.75">
+        <b style="color:var(--navy)">유사문제는 Claude 채팅에서 만들어요</b><br>
+        ① 아래에 교재·쪽·문제 번호를 적고 <b>부탁 글 복사</b><br>
+        ② Claude 과외 채팅에 틀린 문제 사진과 부탁 글 보내기<br>
+        ③ Claude가 준 답을 복사해서 맨 아래 칸에 붙여 넣기</div>`}
       <label class="f">학생<select class="inp" id="ust">${T.students.map((s) => `<option value="${s.id}" ${s.id === (u.studentId || T.sid) ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
       ${u.imageData ? `<img class="thumb" src="${u.imageData}" alt="찍은 교재 쪽">` : ''}
       <label class="btn block" style="border-style:dashed">${svg('cam')}${u.imageData ? '다른 사진으로 바꾸기' : '틀린 문제 사진 남기기 (선택)'}<input type="file" accept="image/*" capture="environment" id="uimg" class="hide"></label>
@@ -425,13 +430,13 @@ function vTUpload() {
       <label class="f">표시한 문제<input class="inp" data-u="labels" value="${esc(u.labels)}" placeholder="예: 핵심문제 03, 05 · 확인 2"></label>
       <label class="f">단원 (선택)<input class="inp" data-u="unit" value="${esc(u.unit)}" placeholder="예: 삼각형의 합동"></label>
       ${AI ? `<label class="f">원래 문제 옮겨 적기 (선택 · 사진이 흐릴 때)<textarea class="inp" data-u="originalText" placeholder="문제 내용을 적어 두면 더 정확해집니다">${esc(u.originalText)}</textarea></label>` : ''}
-      <div class="grid2 ${AI ? '' : 'hide'}"><label class="f">문제당 유사문제<select class="inp" data-u="count">${[1, 2, 3, 4, 5].map((n) => `<option value="${n}" ${n == u.count ? 'selected' : ''}>${n}개</option>`).join('')}</select></label>
+      <div class="grid2"><label class="f">문제당 유사문제<select class="inp" data-u="count">${[1, 2, 3, 4, 5].map((n) => `<option value="${n}" ${n == u.count ? 'selected' : ''}>${n}개</option>`).join('')}</select></label>
         <div class="f">난이도<div class="seg" role="group" aria-label="난이도"><button data-diff="same" aria-pressed="${u.difficulty === 'same'}">같게</button><button data-diff="hard" aria-pressed="${u.difficulty === 'hard'}">조금 어렵게</button></div></div></div>
-      ${AI ? `<button class="btn primary block" data-act="gen" ${u.busy ? 'disabled' : ''}>${u.busy ? '만드는 중입니다…' : 'AI로 유사문제 만들기'}</button>` : ''}
-      <label class="f">유사문제 붙여넣기<textarea class="inp" id="paste" style="min-height:150px" placeholder="채팅에서 받은 유사문제를 그대로 붙여 넣으세요&#10;&#10;1. 문제 내용&#10;① … ② … ③ … ④ … ⑤ …&#10;정답: ②&#10;풀이: …">${esc(u.paste || '')}</textarea></label>
-      <div class="row" style="flex-wrap:wrap"><button class="btn primary grow" data-act="importpaste">붙여 넣은 문제 가져오기</button><button class="btn" data-act="addblank">빈 문제 추가</button></div>
+      ${AI ? `<button class="btn primary block" data-act="gen" ${u.busy ? 'disabled' : ''}>${u.busy ? '만드는 중입니다…' : 'AI로 바로 만들기'}</button>` : `<button class="btn block" data-act="copyask">부탁 글 복사</button>`}
+      <label class="f">${AI ? '또는 채팅에서 받은 유사문제 붙여넣기' : 'Claude가 준 유사문제 붙여넣기'}<textarea class="inp" id="paste" style="min-height:150px" placeholder="여기에 길게 눌러 붙여넣기 하세요&#10;&#10;예)&#10;1. 문제 내용&#10;① … ② … ③ … ④ … ⑤ …&#10;정답: ②&#10;풀이: …">${esc(u.paste || '')}</textarea></label>
+      <div class="row" style="flex-wrap:wrap">${navigator.clipboard && navigator.clipboard.readText ? '<button class="btn" data-act="clippaste">복사한 글 붙여넣기</button>' : ''}<button class="btn primary grow" id="pastego" data-act="importpaste" ${(u.paste || '').trim() ? '' : 'disabled'}>${(u.paste || '').trim() ? '붙여 넣은 문제 가져오기' : '먼저 위 칸에 붙여 넣어 주세요'}</button></div>
+      <button class="btn ghost sm" data-act="addblank" style="align-self:flex-start">직접 문제 입력하기</button>
       ${S.mode === 'demo' && !AI ? `<button class="btn ghost block" data-act="gen" ${u.busy ? 'disabled' : ''}>${u.busy ? '만드는 중입니다…' : '체험용 예시 문제로 채워 보기'}</button>` : ''}
-      <p class="small muted">사진을 이 과외 채팅에 보내 주시면 Claude가 유사문제를 만들어 붙여넣기 형식으로 드립니다.</p>
     </section>
     <section class="card col">
       <h2 style="font-size:16px">2. 확인하고 보내기 ${u.gen.length ? `<span class="chip">${u.gen.length}문제</span>` : ''}</h2>
@@ -446,6 +451,21 @@ function vTUpload() {
         <p class="small muted">보내기 전에 정답을 한 번 확인해 주세요.</p>`
         : '<p class="muted">왼쪽에서 유사문제를 붙여 넣고 가져오기를 누르면 여기에 문제가 나옵니다. 고친 뒤 학생 앱으로 보내거나 PDF로 저장할 수 있습니다.</p>'}
     </section></div>`);
+}
+function pasteBtn() {
+  const b = document.getElementById('pastego'); if (!b) return; const ok = !!(T.up && (T.up.paste || '').trim());
+  b.disabled = !ok; b.textContent = ok ? '붙여 넣은 문제 가져오기' : '먼저 위 칸에 붙여 넣어 주세요';
+}
+function askText() {
+  const u = T.up || {}; const st = T.students.find((s) => s.id === (u.studentId || T.sid));
+  const where = [u.book, u.page ? u.page + '쪽' : '', u.labels].filter(Boolean).join(' ');
+  return `${st ? st.grade + ' ' : ''}${where || '사진 속 표시한 문제'}${u.unit ? ' (' + u.unit + ')' : ''} 유사문제를 문제마다 ${u.count || 2}개씩, ${u.difficulty === 'hard' ? '조금 어렵게' : '비슷한 난이도로'} 만들어 줘. 앱에 붙여 넣을 형식(번호, ①~⑤ 보기, 정답:, 풀이:)으로 줘.`;
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {
+    const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (x) {} ta.remove(); return ok;
+  }
 }
 /* 채팅에서 받은 유사문제 글을 문제 목록으로 바꾸기 */
 function parseProblems(txt, unit) {
@@ -589,7 +609,7 @@ document.addEventListener('submit', (e) => {
 });
 document.addEventListener('input', (e) => {
   const k = e.target.dataset.u; if (k && T.up) T.up[k] = e.target.value;
-  if (e.target.id === 'paste' && T.up) T.up.paste = e.target.value;
+  if (e.target.id === 'paste' && T.up) { T.up.paste = e.target.value; pasteBtn(); }
 });
 document.addEventListener('change', async (e) => {
   if (e.target.id === 'tsel') { T.sid = e.target.value; T.openWs = null; await loadTB(); render(); }
@@ -634,8 +654,12 @@ document.addEventListener('click', async (e) => {
     case 'tprintreport': { const rep = T.b.reports.find((r) => r.month === T.month); doPrint(reportHtml(T.b, T.month, rep, true)); break; }
     case 'addstudent': studentForm(null); break;
     case 'gen': genSimilar(); break;
+    case 'copyask': { syncGen(); const ok = await copyText(askText()); toast(ok ? '복사했어요. Claude 과외 채팅에 사진과 함께 붙여 넣어 보내세요' : '복사가 안 됐어요. 교재·쪽·번호를 채팅에 직접 적어 보내 주세요', 3600); break; }
+    case 'clippaste': { try { const t = await navigator.clipboard.readText(); if (!t.trim()) { toast('복사한 글이 없어요. Claude 답을 먼저 복사해 주세요'); break; }
+        const ta = document.getElementById('paste'); ta.value = t; T.up.paste = t; pasteBtn(); } catch (x) { toast('칸을 길게 눌러 붙여넣기 해 주세요'); } break; }
     case 'importpaste': { syncGen(); const txt = document.getElementById('paste').value; const list = parseProblems(txt, T.up.unit);
-      if (!list.length) { toast('문제를 찾지 못했어요. 번호(1. 2. …)로 시작하게 붙여 넣어 주세요'); break; }
+      if (!txt.trim()) { toast('Claude 채팅에서 받은 유사문제를 먼저 붙여 넣어 주세요'); break; }
+      if (!list.length) { toast('문제 모양을 못 읽었어요. 1. 2. 처럼 번호로 시작하는 Claude 답을 그대로 붙여 넣어 주세요', 3600); break; }
       list.forEach((p) => { if (!p.label) p.label = T.up.labels ? T.up.labels + ' 유사' : '유사문제'; });
       T.up.gen = T.up.gen.concat(list); T.up.paste = ''; const miss = list.filter((p) => !p.answer).length; render();
       toast(`${list.length}문제를 가져왔어요` + (miss ? ` · 정답이 빈 문제 ${miss}개` : '')); break; }
