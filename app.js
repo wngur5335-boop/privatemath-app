@@ -131,8 +131,8 @@ const demoNote = () => S.mode === 'demo' ? `<p class="small muted" style="text-a
 
 /* ---------- 로그인 ---------- */
 function vLogin() {
-  const lab = loginRole === 'parent' ? '자녀 이름' : loginRole === 'teacher' ? '선생님 아이디' : '이름';
-  const ph = loginRole === 'teacher' ? (S.mode === 'demo' ? '체험판은 아무 글자나' : '아이디') : '예: 이하준';
+  const lab = loginRole === 'parent' ? '자녀 이름' : loginRole === 'teacher' ? '선생님 이메일' : '이름';
+  const ph = loginRole === 'teacher' ? (S.mode === 'demo' ? '체험판은 아무 글자나' : '이메일 주소') : '예: 이하준';
   const pwph = loginRole === 'teacher' ? (S.mode === 'demo' ? '체험판 비밀번호 0000' : '비밀번호') : loginRole === 'parent' ? '학부모 비밀번호' : '선생님이 알려준 4자리';
   return `<main style="max-width:440px;margin:0 auto;padding:calc(48px + env(safe-area-inset-top)) 24px 40px;min-height:100vh;display:flex;flex-direction:column">
     <div style="display:flex;justify-content:center;margin-top:18px">${logoImg(104)}</div>
