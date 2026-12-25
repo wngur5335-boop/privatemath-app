@@ -95,13 +95,15 @@
     const students = [
       { id: sid, name: '이하준', grade: '중1', mode: '1:1', book: '개념원리 중1-2', pin: '1234', parentPin: '5678', nextClass: '토요일 오후 2:00', memo: '체험용 예시 학생' }
     ];
-    return { teacher: { id: 'teacher', password: '0000' }, students, problems, worksheets, attempts, lessons, reports: [], uploads: [] };
+    const pmon = (() => { const d = new Date(y, m - 1, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); })();
+    const reports = [{ id: 'r-demo', studentId: sid, month: pmon, progress: '이번 달은 기본 도형과 작도를 마무리하고 삼각형의 합동 조건을 배웠습니다.', strengths: '작도 순서를 정확하게 이해하고 있으며, 풀이 과정을 차분하게 적는 습관이 자리 잡았습니다.', improve: '합동 조건을 고를 때 대응하는 변과 각을 짝짓는 연습을 조금 더 하고 있습니다.', plan: '삼각형의 합동 마무리, 다각형의 성질', comment: '꾸준히 성실하게 참여하고 있습니다. 다음 달에도 잘 이끌어 가겠습니다.', publishedAt: new Date(y, m, 1, 9).toISOString() }];
+    return { teacher: { id: 'teacher', password: '0000' }, students, problems, worksheets, attempts, lessons, reports, uploads: [] };
   }
 
   class DemoStore {
     constructor() {
       this.mode = 'demo';
-      this.key = 'pm_demo_v1';
+      this.key = 'pm_demo_v2';
       let d = null;
       try { d = JSON.parse(localStorage.getItem(this.key) || 'null'); } catch (e) { d = null; }
       this.d = d && d.students ? d : seed();

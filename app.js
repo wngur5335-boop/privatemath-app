@@ -192,20 +192,21 @@ function vHome() {
   const nextLesson = b.lessons.filter((l) => l.date >= PMStore.ymd(now)).sort((x, y) => x.date.localeCompare(y.date))[0];
   return `${topbar()}<main class="wrap" style="max-width:640px;padding-top:4px">
     <p class="muted small">${dayLabel(now)}</p>
-    <h1 class="serif" style="font-size:26px;margin-top:2px">${esc(s.name.slice(-2))}${'아야'[/[가-힣]$/.test(s.name) && ((s.name.charCodeAt(s.name.length - 1) - 0xAC00) % 28) ? 0 : 1]}, ${left ? `오늘은 ${left}문제야` : '오늘 숙제는 끝!'}</h1>
+    <h1 class="serif" style="font-size:26px;margin-top:2px">${esc(s.name)} 학생</h1>
+    <p class="muted" style="margin-top:4px">${ws ? (left ? `풀지 않은 문제가 ${left}개 있습니다` : '받은 학습지를 모두 풀었습니다') : '오늘도 차근차근 해 봅시다'}</p>
     ${ws ? (() => { const p = wsProgress(b, ws); return `<section class="card navy hero col" style="margin-top:16px;gap:14px;border-radius:22px">
       <div class="row"><span class="chip" style="background:var(--pink);color:var(--ink)">선생님이 보낸 학습지</span><span class="small" style="color:#C9CFDC">${dayLabel(ws.createdAt)}</span></div>
       <div><p style="font-size:19px;font-weight:700">${esc(ws.title)}</p><p class="small" style="color:#C9CFDC;margin-top:2px">${esc(ws.note || '')}</p></div>
       <div class="row"><div class="bar grow" style="background:rgba(255,255,255,.18)"><i class="p" style="width:${p.total ? p.done / p.total * 100 : 0}%"></i></div><span class="small">${p.done} / ${p.total}</span></div>
       <div class="row" style="position:relative;z-index:1"><button class="btn grow" data-solve="${ws.id}" style="font-weight:700">${p.done ? (p.done < p.total ? '이어서 풀기' : '다시 보기') : '풀기 시작'}</button><button class="btn" data-print="${ws.id}" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.35)">${svg('print', '#fff')}PDF</button></div>
-    </section>`; })() : `<section class="card" style="margin-top:16px"><p>아직 받은 학습지가 없어요.</p></section>`}
+    </section>`; })() : `<section class="card" style="margin-top:16px"><p>아직 받은 학습지가 없습니다.</p></section>`}
     <div class="grid2" style="margin-top:12px">
       <div class="card tight"><p class="small muted">다음 수업</p><p style="font-size:17px;font-weight:700;margin-top:4px">${nextLesson ? dayLabel(nextLesson.date) : esc(s.nextClass || '선생님께 확인')}</p>${nextLesson ? '' : ''}</div>
-      <div class="card tight"><p class="small muted">이번 주 정답률</p><p style="font-size:17px;font-weight:700;margin-top:4px">${a1 === null ? '–' : a1 + '%'} ${a1 !== null && a0 !== null && a1 !== a0 ? `<span class="small" style="color:${a1 > a0 ? 'var(--ok)' : 'var(--bad)'}">${a1 > a0 ? '▲' : '▼'} ${Math.abs(a1 - a0)}</span>` : ''}</p></div>
+      <div class="card tight"><p class="small muted">이번 주 푼 문제</p><p style="font-size:17px;font-weight:700;margin-top:4px">${wk.length}문항</p></div>
     </div>
     <section class="card" style="margin-top:12px;padding:8px 18px">
       <div class="row" style="justify-content:space-between;padding:8px 0 4px"><h2 style="font-size:15px">다시 볼 오답</h2><button class="btn sm ghost" data-go="wrongs">전체 보기</button></div>
-      <div class="list">${wr.length ? wr.map((w) => `<div class="li"><span class="badge">${esc((w.p.unit || '').slice(0, 2))}</span><div class="grow"><p style="font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(w.p.text)}</p><p class="small muted">${esc([w.p.page && w.p.page + '쪽', w.p.label].filter(Boolean).join(' '))}</p></div><span class="small" style="font-weight:700;color:${w.fixed ? 'var(--ok)' : 'var(--pinkink)'}">${w.fixed ? '해결' : '복습'}</span></div>`).join('') : '<p class="li small muted">틀린 문제가 없어요.</p>'}</div>
+      <div class="list">${wr.length ? wr.map((w) => `<div class="li"><span class="badge">${esc((w.p.unit || '').slice(0, 2))}</span><div class="grow"><p style="font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(w.p.text)}</p><p class="small muted">${esc([w.p.page && w.p.page + '쪽', w.p.label].filter(Boolean).join(' '))}</p></div><span class="small" style="font-weight:700;color:${w.fixed ? 'var(--ok)' : 'var(--pinkink)'}">${w.fixed ? '해결' : '복습'}</span></div>`).join('') : '<p class="li small muted">다시 볼 문제가 없습니다.</p>'}</div>
     </section>
     ${demoNote()}
   </main>${studentTabs()}`;
@@ -214,13 +215,13 @@ function vSheets() {
   const ws = B.worksheets.slice().sort((a, c) => c.createdAt.localeCompare(a.createdAt));
   return `${topbar()}<main class="wrap" style="max-width:640px;padding-top:4px"><h1 class="serif" style="font-size:24px">학습지</h1>
     <div class="col" style="margin-top:14px">${ws.map((w) => { const p = wsProgress(B, w); return `<div class="card tight"><div class="row"><div class="grow"><p style="font-weight:700">${esc(w.title)}</p><p class="small muted">${dayLabel(w.createdAt)} · ${p.total}문제${p.done ? ` · 맞힌 문제 ${p.right}개` : ''}</p></div><span class="chip ${p.done === p.total ? 'ok' : p.done ? '' : 'gray'}">${p.done === p.total ? '완료' : p.done ? p.done + '/' + p.total : '새 학습지'}</span></div>
-      <div class="row" style="margin-top:10px"><button class="btn sm primary grow" data-solve="${w.id}">${p.done === p.total ? '다시 보기' : '풀기'}</button><button class="btn sm" data-print="${w.id}">${svg('print')}PDF 인쇄</button></div></div>`; }).join('') || '<p class="muted">아직 받은 학습지가 없어요.</p>'}</div></main>${studentTabs()}`;
+      <div class="row" style="margin-top:10px"><button class="btn sm primary grow" data-solve="${w.id}">${p.done === p.total ? '다시 보기' : '풀기'}</button><button class="btn sm" data-print="${w.id}">${svg('print')}PDF 인쇄</button></div></div>`; }).join('') || '<p class="muted">아직 받은 학습지가 없습니다.</p>'}</div></main>${studentTabs()}`;
 }
 function vWrongs() {
   const w = wrongList(B);
   const open = w.filter((x) => !x.fixed);
   return `${topbar()}<main class="wrap" style="max-width:640px;padding-top:4px"><div class="row" style="justify-content:space-between"><h1 class="serif" style="font-size:24px">오답노트</h1>${open.length ? `<button class="btn sm primary" data-act="retry">틀린 ${open.length}문제 다시 풀기</button>` : ''}</div>
-    <div class="col" style="margin-top:14px">${w.map((x) => `<div class="card tight"><div class="row" style="align-items:flex-start"><span class="badge ${x.fixed ? 'n' : ''}">${x.fixed ? '해결' : '복습'}</span><div class="grow"><p style="font-size:15px;line-height:1.6">${esc(x.p.text)}</p><p class="small muted" style="margin-top:4px">${esc([x.p.unit, x.p.page && x.p.page + '쪽', x.p.label].filter(Boolean).join(' · '))} · ${x.r.wrongs}번 틀림</p>${x.p.answer ? `<p class="small" style="margin-top:6px"><b>정답 ${esc(x.p.choices && x.p.choices.length ? CIRC[Number(x.p.answer) - 1] || x.p.answer : x.p.answer)}</b> ${esc(x.p.explanation || '')}</p>` : ''}</div></div></div>`).join('') || '<p class="muted">틀린 문제가 없어요. 잘하고 있어요.</p>'}</div></main>${studentTabs()}`;
+    <div class="col" style="margin-top:14px">${w.map((x) => `<div class="card tight"><div class="row" style="align-items:flex-start"><span class="badge ${x.fixed ? 'n' : ''}">${x.fixed ? '해결' : '복습'}</span><div class="grow"><p style="font-size:15px;line-height:1.6">${esc(x.p.text)}</p><p class="small muted" style="margin-top:4px">${esc([x.p.unit, x.p.page && x.p.page + '쪽', x.p.label].filter(Boolean).join(' · '))}</p>${x.p.answer ? `<p class="small" style="margin-top:6px"><b>정답 ${esc(x.p.choices && x.p.choices.length ? CIRC[Number(x.p.answer) - 1] || x.p.answer : x.p.answer)}</b> ${esc(x.p.explanation || '')}</p>` : ''}</div></div></div>`).join('') || '<p class="muted">다시 볼 문제가 없습니다.</p>'}</div></main>${studentTabs()}`;
 }
 function vRecord() {
   const m = thisMonth(), st = monthStats(B, m), pst = monthStats(B, prevMonth(m));
@@ -229,7 +230,7 @@ function vRecord() {
     <section class="card col" style="margin-top:12px"><h2 style="font-size:16px">단원별 정답률</h2>${bars(st.units)}</section></main>${studentTabs()}`;
 }
 const stat = (label, val, unit, diff) => `<div class="card tight"><p class="small muted">${label}</p><p style="font-size:20px;font-weight:700;margin-top:4px">${esc(val)}<span style="font-size:13px;font-weight:500">${unit}</span></p>${diff !== null && diff !== undefined && diff !== 0 ? `<p class="small" style="color:${diff > 0 ? 'var(--ok)' : 'var(--bad)'}">지난달보다 ${Math.abs(diff)}%p ${diff > 0 ? '↑' : '↓'}</p>` : ''}</div>`;
-const bars = (units) => units.length ? units.map((u) => `<div class="col" style="gap:6px"><div class="row" style="justify-content:space-between;font-size:13px"><span>${esc(u.name)}</span><b style="color:${u.score >= 80 ? 'var(--ink)' : 'var(--pinkink)'}">${u.score}점</b></div><div class="bar"><i class="${u.score >= 80 ? '' : 'p'}" style="width:${u.score}%"></i></div></div>`).join('') : '<p class="small muted">이번 달 기록이 아직 없어요.</p>';
+const bars = (units) => units.length ? units.map((u) => `<div class="col" style="gap:6px"><div class="row" style="justify-content:space-between;font-size:13px"><span>${esc(u.name)}</span><b style="color:${u.score >= 80 ? 'var(--ink)' : 'var(--pinkink)'}">${u.score}점</b></div><div class="bar"><i class="${u.score >= 80 ? '' : 'p'}" style="width:${u.score}%"></i></div></div>`).join('') : '<p class="small muted">이번 달 기록이 아직 없습니다.</p>';
 
 /* ---------- 문제 풀기 + 연습장 ---------- */
 function startSolve(items, title, from) {
@@ -250,7 +251,7 @@ function vSolve() {
       if (res) { if (p.answer && v === String(p.answer)) cls = 'right'; else if (v === String(res.answer) && !res.correct) cls = 'wrong'; }
       return `<button data-pick="${v}" aria-pressed="${!res && picked === v}" class="${cls}" ${res ? 'disabled' : ''}>${esc(c)}</button>`; }).join('')}</div>`
     : `<label class="f" style="margin-top:14px">답<input class="inp" id="sa" value="${esc(picked)}" ${res ? 'disabled' : ''} placeholder="답을 적으세요" inputmode="text"></label>`;
-  const fb = res ? `<div class="feedback ${res.correct ? 'ok' : 'no'}" style="margin-top:12px"><b>${res.correct ? '맞았어요!' : '아쉬워요.'}</b> ${p.answer ? `정답은 ${esc(mc ? CIRC[Number(p.answer) - 1] || p.answer : p.answer)}입니다.` : ''} ${esc(p.explanation || '')}</div>` : '';
+  const fb = res ? `<div class="feedback ${res.correct ? 'ok' : 'no'}" style="margin-top:12px"><b>${res.correct ? '정답입니다.' : '다시 확인해 봅시다.'}</b> ${p.answer ? `정답은 ${esc(mc ? CIRC[Number(p.answer) - 1] || p.answer : p.answer)}입니다.` : ''} ${esc(p.explanation || '')}</div>` : '';
   const last = sv.i === sv.items.length - 1;
   const tools = [['pen', '검정 펜', '#1F2D4F', 14], ['red', '빨강 펜', '#C2577A', 14], ['blue', '파랑 펜', '#2F6FB5', 14], ['hl', '형광펜', '#F2D16B', 20], ['er', '지우개', '#fff', 18]];
   return `<div class="solve">
@@ -327,35 +328,48 @@ async function submitAnswer() {
 function vDone() {
   const sv = solve, n = sv.items.length, r = sv.items.filter((x) => sv.result[x.p.id] && sv.result[x.p.id].correct).length;
   return `<main class="wrap" style="max-width:520px;text-align:center;padding-top:calc(60px + env(safe-area-inset-top))">
-    ${logoImg(60)}<h1 class="serif" style="font-size:28px;margin-top:24px">${r === n ? '모두 맞혔어요!' : `${n}문제 중 ${r}문제 맞혔어요`}</h1>
-    <p class="muted" style="margin-top:8px">${r === n ? '오늘 학습지를 끝냈어요. 수고했어요.' : '틀린 문제는 오답노트에 모아 두었어요. 선생님도 풀이를 볼 수 있어요.'}</p>
+    ${logoImg(60)}<h1 class="serif" style="font-size:28px;margin-top:24px">${r === n ? '학습지를 마쳤습니다' : '학습지를 마쳤습니다'}</h1>
+    <p class="muted" style="margin-top:8px">${r === n ? '수고했습니다. 선생님이 풀이를 확인합니다.' : '다시 볼 문제는 오답노트에 정리했습니다. 선생님이 풀이를 확인합니다.'}</p>
     <div class="col" style="margin-top:28px"><button class="btn primary block" data-go="home">홈으로</button>${r < n ? '<button class="btn block" data-go="wrongs">오답노트 보기</button>' : ''}</div></main>`;
 }
 
 /* ---------- 학부모 / 월간 보고서 ---------- */
+function readReportForm() {
+  const v = (id) => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
+  return { progress: v('rpg'), strengths: v('rst'), improve: v('rim'), plan: v('rp'), comment: v('rc') };
+}
+/* 학부모 보고서: 선생님이 쓴 소견 중심. 점수·틀린 개수는 학부모에게 보이지 않음. */
+function reportDraft(b, m) {
+  const st = monthStats(b, m);
+  const names = st.units.map((u) => u.name).filter((x) => x !== '기타');
+  const good = st.units.filter((u) => u.score >= 80 && u.name !== '기타').map((u) => u.name);
+  const weak = st.weak.filter((u) => u.name !== '기타').map((u) => u.name);
+  return {
+    progress: names.length ? `이번 달은 ${names.slice(0, 3).join(', ')} 단원을 중심으로 학습했습니다.` : '이번 달은 지난 진도를 복습하며 기본 개념을 다졌습니다.',
+    strengths: good.length ? `${good.slice(0, 2).join(', ')} 단원은 개념을 안정적으로 이해하고 있으며, 풀이 과정도 차분하게 적고 있습니다.` : '수업에 성실하게 참여하며 꾸준히 문제를 풀어 나가고 있습니다.',
+    improve: weak.length ? `${weak.slice(0, 2).join(', ')} 단원은 조금 더 연습이 필요하여, 비슷한 유형의 문제로 함께 보완하고 있습니다.` : '배운 내용을 시험 형식의 문제에 적용하는 연습을 이어 가겠습니다.',
+    plan: ''
+  };
+}
 function reportHtml(b, m, rep, forPrint) {
-  const st = monthStats(b, m), pst = monthStats(b, prevMonth(m));
-  const ended = m < thisMonth();
-  const autoText = st.n ? `${monthLabel(m)}에는 ${st.n}문제를 풀었고 정답률은 ${st.acc}%${pst.acc !== null ? `로 지난달보다 ${Math.abs(st.acc - pst.acc)}%p ${st.acc >= pst.acc ? '올랐습니다' : '내려갔습니다'}` : '입니다'}. ${st.weak.length ? `보완이 필요한 단원은 ${st.weak.slice(0, 2).map((u) => `${u.name}(${u.score}점)`).join(', ')}이며, 다음 수업에서 유사문제로 함께 보완하겠습니다.` : '모든 단원이 80점 이상으로 고르게 잘하고 있습니다.'}` : '이번 달 학습 기록이 아직 없습니다.';
+  const st = monthStats(b, m);
+  const r = rep || {};
+  const filled = !!(r.progress || r.strengths || r.improve || r.comment || r.plan);
+  const blocks = [['이번 달 학습 내용', r.progress], ['잘하고 있는 점', r.strengths], ['함께 보완할 점', r.improve], ['다음 달 계획', r.plan], ['선생님 말씀', r.comment]].filter(([, v]) => v && String(v).trim());
+  const meta = `${esc(b.student.name)} 학생 · ${esc(b.student.grade || '')} · 출석 ${st.attended}회`;
   if (forPrint) {
     return `<div class="ph"><img src="${LOGO}" alt=""><div class="t">${monthLabel(m)} 학습 보고서</div></div>
-      <p>${esc(b.student.name)} 학생 · ${esc(b.student.grade || '')} · ${m.replace('-', '년 ')}월</p>
-      <div class="prep"><h2>요약</h2><p>출석 ${st.attended}회 · 푼 문제 ${st.n}문항 · 정답률 ${st.acc ?? '–'}% · 오답 해결 ${st.wrongFixed}/${st.wrongTotal}</p>
-      <h2>단원별 성취도 점검</h2><div class="bars">${st.units.map((u) => `<div><span style="width:110pt">${esc(u.name)}</span><b style="width:${u.score * 1.6}pt"></b><span>${u.score}점</span></div>`).join('')}</div>
-      <h2>선생님 말씀</h2><p>${esc(rep && rep.comment ? rep.comment : autoText)}</p>${rep && rep.plan ? `<h2>다음 달 계획</h2><p>${esc(rep.plan)}</p>` : ''}</div><div class="pfoot">프라이빗 수학과외 · PRIVATE MATH</div>`;
+      <p>${meta}</p>
+      <div class="prep">${filled ? blocks.map(([h, v]) => `<h2>${h}</h2><p style="white-space:pre-wrap">${esc(v)}</p>`).join('') : '<p>선생님이 보고서를 작성하고 있습니다.</p>'}
+      <p style="margin-top:18pt;text-align:right">프라이빗수학 담당 선생님 드림</p></div><div class="pfoot">프라이빗 수학과외 · PRIVATE MATH</div>`;
   }
   return `<div class="col" style="gap:14px">
     <div><p class="small" style="letter-spacing:2px;color:var(--pinkink);font-weight:700">MONTHLY REPORT</p>
       <h1 class="serif" style="font-size:28px;margin-top:4px">${monthLabel(m)} 학습 보고서</h1>
-      <p class="muted" style="margin-top:4px">${esc(b.student.name)} 학생 · ${esc(b.student.grade || '')}${ended ? '' : ' · 이번 달은 진행 중이라 매일 바뀝니다'}</p></div>
-    <div class="grid3">${stat('출석', st.attended, '회')}${stat('푼 문제', st.n, '문항')}${stat('정답률', st.acc ?? '–', st.acc === null ? '' : '%', pst.acc !== null && st.acc !== null ? st.acc - pst.acc : null)}</div>
-    <section class="card col"><h2 style="font-size:16px">성취도 점검</h2>${bars(st.units)}<p class="small muted">80점 아래 단원은 다음 수업에서 유사문제로 보완합니다</p></section>
-    <section class="card col" style="gap:8px"><h2 style="font-size:16px">오답 관리</h2><p style="font-size:15px">틀린 문제 ${st.wrongTotal}개 중 <b>${st.wrongFixed}개</b>를 다시 풀어 해결했습니다.</p>
-      ${st.weak.length ? `<p class="small muted">자주 틀린 단원: ${st.weak.slice(0, 3).map((u) => `${esc(u.name)} ${u.n - u.c}문제`).join(' · ')}</p>` : ''}</section>
-    <section class="card navy col" style="gap:10px"><div class="row">${svg('pen', '#D9A6B3', 2)}<h2 style="font-size:16px">${rep && rep.comment ? '선생님 말씀' : '자동 분석'}</h2></div>
-      <p style="font-size:15px;line-height:1.8;color:#E4E7EE;white-space:pre-wrap">${esc(rep && rep.comment ? rep.comment : autoText)}</p>
-      ${rep && rep.comment ? '<p class="serif small" style="color:#D9A6B3">프라이빗수학 담당 선생님 드림</p>' : ''}</section>
-    ${rep && rep.plan ? `<section class="card col" style="gap:8px"><h2 style="font-size:16px">다음 달 계획</h2><p style="white-space:pre-wrap">${esc(rep.plan)}</p></section>` : ''}
+      <p class="muted" style="margin-top:4px">${meta}</p></div>
+    ${filled ? blocks.map(([h, v], i) => `<section class="card ${i === 0 ? 'navy' : ''} col" style="gap:8px"><h2 style="font-size:16px">${h}</h2><p style="font-size:15px;line-height:1.8;white-space:pre-wrap;${i === 0 ? 'color:#E4E7EE' : ''}">${esc(v)}</p></section>`).join('')
+      + '<p class="serif" style="text-align:right;color:var(--pinkink)">프라이빗수학 담당 선생님 드림</p>'
+      : '<section class="card"><p class="muted">선생님이 이번 달 보고서를 작성하고 있습니다.</p></section>'}
   </div>`;
 }
 function vReport() {
@@ -584,17 +598,28 @@ function vTSheets() {
 }
 function vTReport() {
   const b = T.b; if (!b) return tShell('<p class="muted">학생을 먼저 추가해 주세요.</p>');
-  const m = T.month, rep = b.reports.find((r) => r.month === m) || { studentId: b.student.id, month: m, comment: '', plan: '' };
+  const m = T.month, saved = b.reports.find((r) => r.month === m);
+  const rep = T.rdraft && T.rdraft.month === m && T.rdraft.sid === T.sid ? T.rdraft : (saved || { studentId: b.student.id, month: m, progress: '', strengths: '', improve: '', plan: '', comment: '' });
+  const st = monthStats(b, m);
   const months = [0, 1, 2, 3].map((k) => { let x = thisMonth(); for (let i = 0; i < k; i++) x = prevMonth(x); return x; }).reverse();
-  return tShell(`${head('월간 보고서', '자동으로 계산된 내용에 선생님 말씀을 더해 학부모에게 보냅니다', `<button class="btn" data-act="tprintreport">${svg('print')}PDF</button>`)}${studentPicker()}
+  const fld = (id, label, ph, v) => `<label class="f">${label}<textarea class="inp" id="${id}" style="min-height:84px" placeholder="${esc(ph)}">${esc(v || '')}</textarea></label>`;
+  return tShell(`${head('월간 보고서', '선생님이 쓴 보고서만 학부모에게 보입니다. 점수와 틀린 개수는 학부모 화면에 나오지 않습니다.', `<button class="btn" data-act="tprintreport">${svg('print')}PDF</button>`)}${studentPicker()}
     <div class="seg" role="group" aria-label="월 선택" style="max-width:420px;margin-bottom:16px">${months.map((x) => `<button data-tmonth="${x}" aria-pressed="${x === m}">${monthLabel(x)}</button>`).join('')}</div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start">
-      <div>${reportHtml(b, m, rep.comment ? rep : null)}</div>
-      <section class="card col"><h2 style="font-size:16px">선생님 말씀</h2>
-        <textarea class="inp" id="rc" style="min-height:180px" placeholder="비워 두면 자동 분석 문장이 들어갑니다">${esc(rep.comment || '')}</textarea>
-        <label class="f">다음 달 계획<textarea class="inp" id="rp" placeholder="예: 작도와 합동 마무리, 서술형 연습">${esc(rep.plan || '')}</textarea></label>
-        <p class="small muted">${rep.publishedAt ? `학부모에게 공개됨 · ${dayLabel(rep.publishedAt)}` : `아직 공개 전 · ${m < thisMonth() ? '' : '다음 달 1일 오전 9시에 자동으로 공개됩니다'}`}</p>
-        <div class="row"><button class="btn grow" data-act="savereport">저장</button><button class="btn primary grow" data-act="pubreport">${rep.publishedAt ? '고친 내용 반영' : '지금 학부모에게 공개'}</button></div></section></div>`);
+      <section class="card col"><div class="row"><h2 style="font-size:16px" class="grow">보고서 쓰기</h2><button class="btn sm" data-act="rdraft">초안 채우기</button></div>
+        <p class="small muted">초안 채우기를 누르면 이번 달 기록으로 문장을 넣어 드립니다. 선생님 말투로 고쳐 쓰신 뒤 공개해 주세요.</p>
+        ${fld('rpg', '이번 달 학습 내용', '예: 삼각형의 작도와 합동 조건을 배웠습니다.', rep.progress)}
+        ${fld('rst', '잘하고 있는 점', '예: 풀이 과정을 차분하게 적는 습관이 자리 잡았습니다.', rep.strengths)}
+        ${fld('rim', '함께 보완할 점', '예: 서술형에서 조건을 빠뜨리지 않도록 연습하고 있습니다.', rep.improve)}
+        ${fld('rp', '다음 달 계획', '예: 이등변삼각형의 성질, 서술형 연습', rep.plan)}
+        ${fld('rc', '선생님 말씀 (선택)', '학부모님께 전하고 싶은 말씀', rep.comment)}
+        <p class="small muted">${saved && saved.publishedAt ? `학부모에게 공개됨 · ${dayLabel(saved.publishedAt)}` : `아직 공개 전 · 저장해 두면 ${m < thisMonth() ? '다음' : '다음 달'} 1일 오전 9시에 공개됩니다. 비어 있으면 공개되지 않습니다.`}</p>
+        <div class="row"><button class="btn grow" data-act="savereport">저장</button><button class="btn primary grow" data-act="pubreport">${saved && saved.publishedAt ? '고친 내용 반영' : '지금 학부모에게 공개'}</button></div></section>
+      <div class="col" style="gap:16px">
+        <section class="card col" style="gap:10px;background:#FCFBF9"><h2 style="font-size:16px">선생님만 보는 참고</h2>
+          <p class="small">출석 ${st.attended}회 · 푼 문제 ${st.n}문항 · 첫 시도 정답률 ${st.acc ?? '–'}% · 다시 풀어 해결 ${st.wrongFixed}/${st.wrongTotal}</p>${bars(st.units)}</section>
+        <div><p class="small muted" style="margin-bottom:8px">학부모 화면 미리보기</p>${reportHtml(b, m, rep)}</div>
+      </div></div>`);
 }
 function vTLessons() {
   const b = T.b; if (!b) return tShell('<p class="muted">학생을 먼저 추가해 주세요.</p>');
@@ -724,11 +749,16 @@ document.addEventListener('click', async (e) => {
     case 'addblank': syncGen(); T.up.gen.push({ text: '', choices: ['① ', '② ', '③ ', '④ ', '⑤ '], answer: '', explanation: '', unit: T.up.unit, label: T.up.labels ? T.up.labels + ' 유사' : '직접 입력', difficulty: 'same' }); render(); break;
     case 'genprint': sendGen(true); break;
     case 'gensend': sendGen(false); break;
+    case 'rdraft': { const cur = readReportForm(); const dr = reportDraft(T.b, T.month);
+      T.rdraft = { ...cur, progress: cur.progress || dr.progress, strengths: cur.strengths || dr.strengths, improve: cur.improve || dr.improve, sid: T.sid, month: T.month };
+      render(); toast('빈 칸에 초안을 넣었습니다. 고쳐 쓰신 뒤 저장해 주세요'); break; }
     case 'savereport': case 'pubreport': {
       const old = T.b.reports.find((r) => r.month === T.month) || {};
-      const r = { ...old, studentId: T.sid, month: T.month, comment: document.getElementById('rc').value.trim(), plan: document.getElementById('rp').value.trim() };
+      const f = readReportForm();
+      if (d.act === 'pubreport' && !(f.progress || f.strengths || f.improve || f.plan || f.comment)) { toast('보고서 내용을 먼저 써 주세요'); break; }
+      const r = { ...old, studentId: T.sid, month: T.month, progress: f.progress, strengths: f.strengths, improve: f.improve, plan: f.plan, comment: f.comment };
       if (d.act === 'pubreport') r.publishedAt = new Date().toISOString();
-      try { await S.saveReport(r); await loadTB(); toast(d.act === 'pubreport' ? '학부모에게 공개했습니다' : '저장했습니다'); render(); } catch (x) { toast(x.message); }
+      try { await S.saveReport(r); T.rdraft = null; await loadTB(); toast(d.act === 'pubreport' ? '학부모에게 공개했습니다' : '저장했습니다'); render(); } catch (x) { toast(x.message); }
       break; }
     case 'reset': ask('체험 자료를 처음 상태로 되돌릴까요?', '되돌리기', async () => { S.reset(); await loadT(); render(); toast('처음 상태로 되돌렸습니다'); }, true); break;
   }

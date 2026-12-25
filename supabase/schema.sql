@@ -72,6 +72,9 @@ create table if not exists reports (
   id uuid primary key default gen_random_uuid(),
   student_id uuid references students(id) on delete cascade,
   month text not null,            -- 'YYYY-MM'
+  progress text default '',       -- 이번 달 학습 내용 (선생님이 씀)
+  strengths text default '',      -- 잘하고 있는 점
+  improve text default '',        -- 함께 보완할 점
   comment text default '',
   plan text default '',
   published_at timestamptz,
@@ -175,10 +178,11 @@ revoke all on function pm_session(text) from public, anon, authenticated;
 grant execute on function pm_login(text, text, text), pm_bundle(text), pm_submit(text, uuid, uuid, text, text) to anon, authenticated;
 
 -- 매달 1일에 지난달 보고서를 자동으로 학부모에게 공개합니다 (선생님이 미리 보내지 않은 것만).
+-- 매달 1일: 선생님이 써서 저장해 둔 지난달 보고서만 공개합니다 (빈 보고서는 공개하지 않음).
 create or replace function pm_publish_last_month() returns void language sql security definer set search_path = public as $$
-  insert into reports(student_id, month, published_at)
-  select s.id, to_char(now() - interval '1 month', 'YYYY-MM'), now() from students s
-  on conflict (student_id, month) do update set published_at = coalesce(reports.published_at, now());
+  update reports set published_at = now()
+   where month = to_char(now() - interval '1 month', 'YYYY-MM') and published_at is null
+     and (coalesce(progress,'') <> '' or coalesce(strengths,'') <> '' or coalesce(improve,'') <> '' or coalesce(comment,'') <> '' or coalesce(plan,'') <> '');
 $$;
 revoke all on function pm_publish_last_month() from public, anon, authenticated;
 -- 아래 두 줄은 Database > Extensions 에서 pg_cron 을 켠 뒤 실행하세요 (매달 1일 오전 9시, 한국 시간).
