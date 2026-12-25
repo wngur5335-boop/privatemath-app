@@ -3,6 +3,6 @@
 // 수파베이스 프로젝트를 만든 뒤 아래 두 값을 넣으면 실제 버전이 됩니다.
 window.PM_CONFIG = {
   supabaseUrl: 'https://efmcoytlmbzjwwjuaizv.supabase.co',
-  supabaseAnonKey: '',  // 수파베이스 > Project Settings > API > anon public 키
+  supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVmbWNveXRsbWJ6and3anVhaXp2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxODM1NzYsImV4cCI6MjExMzc1OTU3Nn0.XRjA0vTTQjpe8myHUDVxU6Ke5F4zkuiKG6tM9nzE_XY',  // 수파베이스 > Project Settings > API > anon public 키
   aiSimilar: false      // Claude API 키를 연결한 뒤에만 true (앱 안에서 AI가 유사문제 만들기)
 };
