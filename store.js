@@ -230,7 +230,8 @@
   window.PMStore = {
     create() {
       const c = window.PM_CONFIG || {};
-      if (c.supabaseUrl && c.supabaseAnonKey && window.supabase) return new SupaStore(c);
+      const demo = /[?&]demo(=|&|$)/.test(location.search);  // 주소 끝에 ?demo 를 붙이면 체험판 (예시 학생, 이 기기에만 저장)
+      if (!demo && c.supabaseUrl && c.supabaseAnonKey && window.supabase) return new SupaStore(c);
       return new DemoStore();
     },
     isRight, ymd, uid

@@ -77,7 +77,7 @@ select.inp{appearance:auto}
 .tnav{display:none}
 @media(max-width:899px){.side{display:none}.tmain{padding:0 16px 110px}.tnav{display:flex;gap:6px;overflow-x:auto;padding:12px 16px;position:sticky;top:0;background:var(--bg);z-index:10;scrollbar-width:none}.tnav button{flex:none;min-height:44px;border-radius:22px;border:1px solid var(--line2);background:#fff;padding:0 14px;font-size:14px;color:var(--sub)}.tnav button[aria-current=page]{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}}
 /* 문제 풀기 */
-.solve{display:flex;flex-direction:column;height:100dvh}
+.solve{display:flex;flex-direction:column;height:100dvh;overflow-y:auto;overscroll-behavior:contain}
 .solvehead{flex:none;display:flex;align-items:center;gap:12px;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top));background:#fff;border-bottom:1px solid var(--line)}
 .dots{display:flex;gap:5px;flex-wrap:wrap}
 .dots span{width:22px;height:6px;border-radius:3px;background:#E6E1DA}
@@ -89,14 +89,38 @@ select.inp{appearance:auto}
 .choices button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 .choices button.right{border-color:var(--ok);background:var(--okbg);color:var(--ok)}
 .choices button.wrong{border-color:var(--bad);color:var(--bad)}
-.padbox{flex:1;min-height:180px;margin:12px 16px 0;display:flex;flex-direction:column;overflow:hidden;padding:0}
-.padtools{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid #F1EDE7;flex-wrap:wrap}
+.padbox{flex:1 0 auto;min-height:max(300px,44dvh);margin:12px 16px 0;display:flex;flex-direction:column;overflow:hidden;padding:0}
+.padtools{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid #F1EDE7;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.padtools>*{flex:none}
 .padtools .t{width:44px;height:44px;border-radius:12px;border:0;background:transparent;display:flex;align-items:center;justify-content:center}
 .padtools .t[aria-pressed=true]{background:var(--navybg)}
 .padtools .t span{border-radius:50%;display:block}
 .pad{flex:1;position:relative;background-color:#FFFEFC;background-image:radial-gradient(#DCD6CE 1px,transparent 1px);background-size:24px 24px}
 .pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .solvefoot{flex:none;display:flex;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+/* 연습장 크게 보기: 문제 칸을 줄이고 쓰는 칸을 넓힘 */
+.solve.big .pq{max-height:22dvh}
+.solve.big .padbox{min-height:max(380px,62dvh)}
+/* 폰 세로: 도구 줄을 한 줄로, 문제 칸은 조금 낮게 */
+@media(max-width:600px){
+  .pq{margin:10px 12px 0;padding:14px 16px;max-height:36dvh}
+  .qtext{font-size:16px}
+  .padbox{margin:10px 12px 0}
+  .padtools{gap:2px;padding:4px 6px}
+  .padtools .t{width:40px;height:40px}
+  .padtools .lbl{display:none}
+  .solvefoot{padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+}
+/* 태블릿·노트북 가로: 왼쪽 문제, 오른쪽 연습장 */
+@media(min-width:900px) and (orientation:landscape){
+  .solve{display:grid;grid-template-columns:minmax(340px,40%) 1fr;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+  .solvehead,.solvefoot{grid-column:1 / -1}
+  .pq{grid-column:1;grid-row:2;max-height:none;margin:14px 0 0 16px;overflow:auto}
+  .padbox{grid-column:2;grid-row:2;min-height:0;margin:14px 16px 0 12px}
+  .solve.big{grid-template-columns:minmax(280px,28%) 1fr}
+  .solve.big .pq{max-height:none}
+  .solve.big .padbox{min-height:0}
+}
 .feedback{border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.6}
 .feedback.ok{background:var(--okbg);color:#1E5A3E}.feedback.no{background:#FBEAEE;color:#8E2A3F}
 .list>*+*{border-top:1px solid #F1EDE7}

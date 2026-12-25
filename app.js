@@ -254,7 +254,7 @@ function vSolve() {
   const fb = res ? `<div class="feedback ${res.correct ? 'ok' : 'no'}" style="margin-top:12px"><b>${res.correct ? '정답입니다.' : '다시 확인해 봅시다.'}</b> ${p.answer ? `정답은 ${esc(mc ? CIRC[Number(p.answer) - 1] || p.answer : p.answer)}입니다.` : ''} ${esc(p.explanation || '')}</div>` : '';
   const last = sv.i === sv.items.length - 1;
   const tools = [['pen', '검정 펜', '#1F2D4F', 14], ['red', '빨강 펜', '#C2577A', 14], ['blue', '파랑 펜', '#2F6FB5', 14], ['hl', '형광펜', '#F2D16B', 20], ['er', '지우개', '#fff', 18]];
-  return `<div class="solve">
+  return `<div class="solve ${sv.big ? 'big' : ''}">
     <header class="solvehead"><button class="btn sm ghost" data-act="exitsolve" aria-label="나가기">${svg('back')}</button>
       <div class="grow"><p style="font-weight:700;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(sv.title)}</p><p class="small muted">${sv.i + 1} / ${sv.items.length}</p></div>
       <div class="dots" aria-hidden="true">${dots}</div></header>
@@ -263,9 +263,9 @@ function vSolve() {
       <p class="qtext" style="margin-top:10px">${esc(p.text)}</p>${choiceHtml}${fb}
     </section>
     <section class="card padbox">
-      <div class="padtools"><span style="font-size:14px;font-weight:700;padding:0 6px">연습장</span>
+      <div class="padtools"><span class="lbl" style="font-size:14px;font-weight:700;padding:0 6px">연습장</span>
         ${tools.map(([id, name, c, sz]) => `<button class="t" data-tool="${id}" aria-label="${name}" aria-pressed="${(sv.tool || 'pen') === id}"><span style="width:${sz}px;height:${sz}px;background:${c};${id === 'er' ? 'border:2px solid #7A8296' : ''}"></span></button>`).join('')}
-        <span class="grow"></span><button class="t" data-act="undo" aria-label="되돌리기">${svg('undo')}</button><button class="btn sm" data-act="clear">전체 지우기</button></div>
+        <span class="grow" style="min-width:4px"></span><button class="t" data-act="undo" aria-label="되돌리기">${svg('undo')}</button><button class="btn sm" data-act="padbig" aria-pressed="${!!sv.big}">${sv.big ? '작게' : '크게'}</button><button class="btn sm" data-act="clear">지우기</button></div>
       <div class="pad"><canvas id="pad" aria-label="필기 연습장. 펜이나 손가락으로 쓰세요"></canvas></div>
     </section>
     <footer class="solvefoot">
@@ -334,6 +334,29 @@ function vDone() {
 }
 
 /* ---------- 학부모 / 월간 보고서 ---------- */
+/* 선생님 전용 학습 분석 (자동 계산). 학부모 화면·학부모 PDF에는 나오지 않음. */
+function analysisText(b, m) {
+  const st = monthStats(b, m), pst = monthStats(b, prevMonth(m));
+  if (!st.n) return '이번 달 학습 기록이 아직 없습니다.';
+  return `${monthLabel(m)}에는 ${st.n}문제를 풀었고 첫 시도 정답률은 ${st.acc}%${pst.acc !== null ? `로 지난달보다 ${Math.abs(st.acc - pst.acc)}%p ${st.acc >= pst.acc ? '올랐습니다' : '내려갔습니다'}` : '입니다'}. ${st.weak.length ? `보완이 필요한 단원은 ${st.weak.slice(0, 2).map((u) => `${u.name}(${u.score}점)`).join(', ')}입니다.` : '모든 단원이 80점 이상입니다.'}`;
+}
+function analysisHtml(b, m, forPrint) {
+  const st = monthStats(b, m), pst = monthStats(b, prevMonth(m));
+  if (forPrint) {
+    return `<div class="ph"><img src="${LOGO}" alt=""><div class="t">${monthLabel(m)} 학습 분석 (선생님용)</div></div>
+      <p>${esc(b.student.name)} 학생 · ${esc(b.student.grade || '')} · 학부모에게 보내지 않는 내부 자료</p>
+      <div class="prep"><h2>요약</h2><p>출석 ${st.attended}회 · 푼 문제 ${st.n}문항 · 첫 시도 정답률 ${st.acc ?? '–'}% · 오답 해결 ${st.wrongFixed}/${st.wrongTotal}</p>
+      <h2>단원별 성취도</h2><div class="bars">${st.units.map((u) => `<div><span style="width:110pt">${esc(u.name)}</span><b style="width:${u.score * 1.6}pt"></b><span>${u.score}점 (${u.c}/${u.n})</span></div>`).join('')}</div>
+      <h2>자동 분석</h2><p>${esc(analysisText(b, m))}</p></div><div class="pfoot">프라이빗 수학과외 · 선생님용</div>`;
+  }
+  return `<section class="card col" style="gap:14px;background:#FCFBF9">
+    <div class="row"><div class="grow"><h2 style="font-size:16px">학습 분석</h2><p class="small muted">선생님만 보는 자동 계산입니다. 학부모에게는 보이지도 보내지지도 않습니다.</p></div><button class="btn sm" data-act="tprintanalysis">${svg('print')}분석 PDF</button></div>
+    <div class="grid3">${stat('출석', st.attended, '회')}${stat('푼 문제', st.n, '문항')}${stat('정답률', st.acc ?? '–', st.acc === null ? '' : '%', pst.acc !== null && st.acc !== null ? st.acc - pst.acc : null)}</div>
+    <div class="col" style="gap:10px"><p class="small" style="font-weight:700">단원별 성취도</p>${bars(st.units)}</div>
+    <p style="font-size:14px">틀린 문제 ${st.wrongTotal}개 중 <b>${st.wrongFixed}개</b>를 다시 풀어 해결했습니다.${st.weak.length ? ` 자주 틀린 단원: ${st.weak.slice(0, 3).map((u) => `${esc(u.name)} ${u.n - u.c}문제`).join(' · ')}` : ''}</p>
+    <div class="card tight" style="background:#fff"><p class="small muted">자동 분석</p><p style="margin-top:4px;line-height:1.7">${esc(analysisText(b, m))}</p></div>
+  </section>`;
+}
 function readReportForm() {
   const v = (id) => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
   return { progress: v('rpg'), strengths: v('rst'), improve: v('rim'), plan: v('rp'), comment: v('rc') };
@@ -616,8 +639,7 @@ function vTReport() {
         <p class="small muted">${saved && saved.publishedAt ? `학부모에게 공개됨 · ${dayLabel(saved.publishedAt)}` : `아직 공개 전 · 저장해 두면 ${m < thisMonth() ? '다음' : '다음 달'} 1일 오전 9시에 공개됩니다. 비어 있으면 공개되지 않습니다.`}</p>
         <div class="row"><button class="btn grow" data-act="savereport">저장</button><button class="btn primary grow" data-act="pubreport">${saved && saved.publishedAt ? '고친 내용 반영' : '지금 학부모에게 공개'}</button></div></section>
       <div class="col" style="gap:16px">
-        <section class="card col" style="gap:10px;background:#FCFBF9"><h2 style="font-size:16px">선생님만 보는 참고</h2>
-          <p class="small">출석 ${st.attended}회 · 푼 문제 ${st.n}문항 · 첫 시도 정답률 ${st.acc ?? '–'}% · 다시 풀어 해결 ${st.wrongFixed}/${st.wrongTotal}</p>${bars(st.units)}</section>
+        ${analysisHtml(b, m)}
         <div><p class="small muted" style="margin-bottom:8px">학부모 화면 미리보기</p>${reportHtml(b, m, rep)}</div>
       </div></div>`);
 }
@@ -724,8 +746,10 @@ document.addEventListener('click', async (e) => {
     case 'exitsolve': go(sess.role === 'teacher' ? 't-sheets' : 'home'); break;
     case 'retry': { const w = wrongList(B).filter((x) => !x.fixed); startSolve(w.map((x) => ({ p: x.p, ws: x.ws })), '오답 다시 풀기', 'retry'); break; }
     case 'printreport': { const rep = B.reports.find((r) => r.month === pMonth && r.publishedAt); doPrint(reportHtml(B, pMonth, rep, true)); break; }
+    case 'tprintanalysis': doPrint(analysisHtml(T.b, T.month, true)); break;
     case 'tprintreport': { const rep = T.b.reports.find((r) => r.month === T.month); doPrint(reportHtml(T.b, T.month, rep, true)); break; }
     case 'addstudent': studentForm(null); break;
+    case 'padbig': solve.big = !solve.big; render(); break;
     case 'gen': genSimilar(); break;
     case 'brrefresh': brRefresh(); break;
     case 'brsend': { syncGen(); const u = T.up; if (!u.imageData) { toast('사진을 먼저 찍어 주세요'); break; }
